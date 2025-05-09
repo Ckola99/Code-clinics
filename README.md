@@ -4,8 +4,6 @@ This is the starter code for the `fun-ex-code-clinics` team project.
 
 **Note**: Remember to update the `.lms/exercises.toml` file with the student email addresses of all team members, as the LMS will use this to allocate relevant activities to team members.
 
-Refer to the Miro board for the project overview and specifications.
-
 ## Project Structure
 
 This repository contains the following files already:
