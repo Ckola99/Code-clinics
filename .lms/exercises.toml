@@ -1,0 +1,11 @@
+_version = 0.1
+
+[fun-ex-code-clinics]
+activity_id = "fun-ex-code-clinics"
+
+[team]
+members = [
+    "email1@student.wethinkcode.co.za",
+    "email2@student.wethinkcode.co.za",
+    "email3@student.wethinkcode.co.za",
+]
