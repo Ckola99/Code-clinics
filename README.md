@@ -18,3 +18,29 @@ This repository contains the following files already:
 
 * To run all the acceptance tests: `python -m unittest tests/test_main.py`
 * _Note_: at the minimum, these (*unedited*) tests must succeed before you may submit the solution for review.
+
+
+
+# Coding Clinics Booking System 
+
+The Code Clinic Booking System is a simple, command-line-based tool designed to streamline the booking and management of appointments for coding assistance sessions. It is tailored for educational institutions or organizations where volunteers offer scheduled help sessions to students.
+
+Features
+
+    Logging in: Logs in a user as either a volunteer or a student
+
+    Create Slots: Volunteers can create time slots for upcoming coding assistance sessions.
+
+    Delete Slot: Volunteers can remove slots that are no longer available.
+
+    Book Slot: Students can browse available time slots and book appointments.
+
+    Cancel Booking: Students can cancel existing appointments if needed.
+
+    View Calendar: Users can view a schedule of available sessions.
+
+    View Booking Details: Users can see detailed information about their booked sessions.
+
+    Unit testing: Unit testing for every file in the code clinics 
+
+
