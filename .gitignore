@@ -131,3 +131,6 @@ dmypy.json
 #IDE Files
 .idea/
 *.iml
+
+# Ignore token files
+token.pickle
