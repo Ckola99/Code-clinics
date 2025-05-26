@@ -134,3 +134,5 @@ dmypy.json
 
 # Ignore token files
 token.pickle
+
+secrets/credentials.json
