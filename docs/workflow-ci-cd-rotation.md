@@ -61,6 +61,17 @@ Dev 2|Booking Logic|📅 Integrate Google Calendar APIs📌 Show Code Clinics sl
 Dev 3|User Dashboard|🧭 Build dashboard (past/future bookings)🎯 Customize views per role📄 Profile logic (for volunteers)🧪 Unit test dashboard views|
 Dev 4|CLI Interface + Testing|🖥 Build CLI menu flow per role🧪 Write automated CLI tests🔁 Pair on tests with other devs|
 
+#### Rotations
+
+|Feature Dev|Test Partner|Reviewer|
+|-----------|------------|--------|
+|Dev 1|Dev 2|entire team|
+|Dev 2|Dev 3|
+|Dev 3|Dev 4|
+|Dev 4|Dev 1|
+
+Rotate this every sprint to balance exposure.
+
 #### 🧪 TDD and CI/CD Integration
 
 We use unittest as the testing framework.

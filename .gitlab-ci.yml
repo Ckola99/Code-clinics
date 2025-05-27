@@ -1,0 +1,31 @@
+stages:
+  - test
+
+variables:
+  PYTHONPATH: "$CI_PROJECT_DIR"
+
+# Job to run unit tests using unittest
+unit_tests:
+  stage: test
+  image: python:3.11
+  before_script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - echo "Running unit tests..."
+    - python -m unittest discover -s tests
+  only:
+    - merge_requests
+    - dev
+    - main
+  tags:
+    - docker
+
+# Optional: restrict running CI only on merge requests to protected branches
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
