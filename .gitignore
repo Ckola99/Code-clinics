@@ -131,3 +131,8 @@ dmypy.json
 #IDE Files
 .idea/
 *.iml
+
+# Ignore token files
+token.pickle
+
+secrets/credentials.json
