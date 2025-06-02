@@ -1,4 +1,4 @@
-# clinic/commands/login.py
+# commands/login.py
 import json
 import os
 
@@ -6,6 +6,9 @@ USERS_FILE = "users.json"
 SESSION_FILE = "session.json"
 
 def load_users():
+    if not os.path.exists(USERS_FILE):
+        print("❌ Users file not found.")
+        return []
     with open(USERS_FILE, "r") as f:
         return json.load(f)
 
@@ -20,7 +23,7 @@ def save_session(user):
 
 def run(args):
     if "--user" not in args or "--password" not in args:
-        print("Usage: ./clinic login --user <email> --password <pwd>")
+        print("Usage: python3 main.py login --user <email> --password <pwd>")
         return
 
     try:
@@ -29,14 +32,18 @@ def run(args):
         email = args[user_index]
         password = args[pwd_index]
     except (ValueError, IndexError):
-        print("Invalid command format.")
+        print("❌ Invalid command format.")
         return
 
     users = load_users()
     for user in users:
-        if user["email"] == email and user["password"] == password:
-            save_session(user)
-            print(f"Login successful as {user['role']}.")
-            return
+        if user["email"] == email:
+            if user["password"] == password:
+                save_session(user)
+                print(f"✅ Login successful as {user['role']}.")
+                return
+            else:
+                print("❌ Incorrect password. Please try again.")
+                return
 
-    print("Login failed: Invalid credentials.")
+    print("❌ Login failed: User not found.")

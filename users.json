@@ -1,0 +1,12 @@
+[
+  {
+    "email": "nhlanhla@student.wethinkcode.co.za",
+    "password": "1234",
+    "role": "student"
+  },
+  {
+    "email": "salene@volunteer.com",
+    "password": "abcd",
+    "role": "volunteer"
+  }
+]
