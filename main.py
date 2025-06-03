@@ -14,6 +14,8 @@ def main():
         mod.run(args)
     except ModuleNotFoundError:
         print(f"❌ Command '{command}' not found.")
+    except AttributeError:
+        print(f"❌ '{command}' module doesn't have a run() function.")
 
 if __name__ == "__main__":
     main()

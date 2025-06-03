@@ -11,7 +11,7 @@ class TestLogin(unittest.TestCase):
     def setUp(self):
         # Create a test users.json
         self.test_users = [
-            {"email": "test@student.com", "password": "1234", "role": "student"},
+            {"email": "test@wethinkcode.com", "password": "1234", "role": "student"},
             {"email": "volunteer@help.com", "password": "abcd", "role": "volunteer"}
         ]
         with open("users.json", "w") as f:
@@ -25,14 +25,14 @@ class TestLogin(unittest.TestCase):
             os.remove("session.json")
 
     def test_successful_login(self):
-        args = ["--user", "test@student.com", "--password", "1234"]
+        args = ["--user", "test@wethinkcode.com", "--password", "1234"]
         with patch("sys.stdout", new=StringIO()) as fake_out:
             login.run(args)
             output = fake_out.getvalue()
             self.assertIn("✅ Login successful as student", output)
 
     def test_wrong_password(self):
-        args = ["--user", "test@student.com", "--password", "wrong"]
+        args = ["--user", "test@wethinkcode.com", "--password", "wrong"]
         with patch("sys.stdout", new=StringIO()) as fake_out:
             login.run(args)
             output = fake_out.getvalue()
