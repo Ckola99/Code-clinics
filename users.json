@@ -8,5 +8,11 @@
     "email": "salene@volunteer.com",
     "password": "abcd",
     "role": "volunteer"
+  },
+  {
+    "email": "student@wethinkcode.co.za",
+    "password": "YbWLiuHR",
+    "role": "student",
+    "confirmed": true
   }
 ]
