@@ -1,6 +1,6 @@
 import json
 from unittest import mock
-import commands.menu as menu
+import menu as menu
 
 def test_student_menu_output(capsys):
     session = {

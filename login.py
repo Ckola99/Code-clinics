@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 
 USERS_FILE = "users.json"
 SESSION_FILE = "session.json"
@@ -71,3 +72,12 @@ def login_user(email, password):
     save_session(new_user)
     return "✅ Login created."
 
+if __name__ == "__main__":
+    email = input("📧 Enter your email: ").strip()
+    password = input("🔑 Enter your password: ").strip()
+    result = login_user(email, password)
+    print(result)
+
+    if "successful" in result or "created" in result:
+        # Login succeeded, now launch the menu.py
+        subprocess.run(["python3", "menu.py"])

@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import patch, mock_open
 import json
-import builtins
 import os
 
 # Import the module functions
@@ -32,26 +31,22 @@ class TestAuthSystem(unittest.TestCase):
     @patch("builtins.open", new_callable=mock_open)
     def test_save_users(self, mock_file):
         save_users(self.mock_users)
-        mock_file.assert_called_with(USERS_FILE, "w")
+        mock_file.assert_called_once_with(USERS_FILE, "w")
         handle = mock_file()
-        handle.write.assert_called()
+        handle.write.assert_called_once()
 
     @patch("builtins.open", new_callable=mock_open)
     def test_save_session(self, mock_file):
         save_session(self.mock_users[0])
-        mock_file.assert_called_with(SESSION_FILE, "w")
+        mock_file.assert_called_once_with(SESSION_FILE, "w")
         handle = mock_file()
-        handle.write.assert_called()
+        handle.write.assert_called_once()
 
-    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps({
-        "email": "test@example.com",
-        "role": "student",
-        "logged_in": True
-    }))
+    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps(self.mock_session))
     @patch("os.path.exists", return_value=True)
     def test_load_session(self, mock_exists, mock_file):
         session = load_session()
-        self.assertEqual(session["email"], "test@example.com")
+        self.assertEqual(session["email"], self.mock_session["email"])
 
     @patch("builtins.input", side_effect=["1"])  # Choosing "student" role
     @patch("builtins.open", new_callable=mock_open)
@@ -61,20 +56,16 @@ class TestAuthSystem(unittest.TestCase):
         self.assertIn("Login created", response)
 
     @patch("builtins.input", side_effect=[])
-    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps([
-        {"email": "test@example.com", "password": "pass123", "role": "student"}
-    ]))
+    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps(self.mock_users))
     @patch("os.path.exists", return_value=True)
     def test_login_success(self, mock_exists, mock_file, mock_input):
         response = login_user("test@example.com", "pass123")
         self.assertIn("Login successful", response)
 
-    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps([
-        {"email": "test@example.com", "password": "wrongpass", "role": "student"}
-    ]))
+    @patch("builtins.open", new_callable=mock_open, read_data=json.dumps(self.mock_users))
     @patch("os.path.exists", return_value=True)
     def test_login_wrong_password(self, mock_exists, mock_file):
-        response = login_user("test@example.com", "pass123")
+        response = login_user("test@example.com", "wrongpass")
         self.assertIn("Incorrect password", response)
 
 
