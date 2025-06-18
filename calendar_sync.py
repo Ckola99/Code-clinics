@@ -51,6 +51,27 @@ def list_upcoming_events():
         start = event['start'].get('dateTime', event['start'].get('date'))
         print(start, event['summary'])
 
+def create_calendar_event(service, event_details):
+    """Create a new calendar event"""
+    return service.events().insert(
+        calendarId='primary',
+        body=event_details
+    ).execute()
+
+def update_calendar_event(service, event_id, updated_details):
+    """Update an existing calendar event"""
+    return service.events().update(
+        calendarId='primary',
+        eventId=event_id,
+        body=updated_details
+    ).execute()
+
+def delete_calendar_event(service, event_id):
+    """Delete a calendar event"""
+    return service.events().delete(
+        calendarId='primary',
+        eventId=event_id
+    ).execute()
 
 if __name__ == '__main__':
     list_upcoming_events()

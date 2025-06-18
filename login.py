@@ -9,7 +9,16 @@ def load_users():
     if not os.path.exists(USERS_FILE):
         return []
     with open(USERS_FILE, "r") as f:
-        return json.load(f)
+        try:
+            users = json.load(f)
+            if isinstance(users, list) and all(isinstance(u, dict) for u in users):
+                return users
+            else:
+                print("❌ Corrupt users.json. Resetting.")
+                return []
+        except json.JSONDecodeError:
+            print("❌ Error decoding users.json. Resetting.")
+            return []
 
 def save_users(users):
     with open(USERS_FILE, "w") as f:

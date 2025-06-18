@@ -1,33 +1,12 @@
 [
   {
-    "email": "nhlanhla@student.wethinkcode.co.za",
-    "password": "1234",
+    "email": "christopherkola@gmail.com",
+    "password": "jumpman99",
     "role": "student"
   },
   {
-    "email": "salene@volunteer.com",
-    "password": "abcd",
+    "email": "christopherkola99@gmail.com",
+    "password": "jumpman99#",
     "role": "volunteer"
-  },
-  {
-    "email": "student@wethinkcode.co.za",
-    "password": "123456789",
-    "role": "student",
-    "confirmed": true
-  },
-  {
-    "email": "Nhlanhla@wethinkcode.co.za",
-    "password": "12345",
-    "role": "student"
-  },
-  {
-    "email": "Nhlanhla@wethimkcode.co.za",
-    "password": "12345",
-    "role": "volunteer"
-  },
-  {
-    "email": "nhlanhla@wethinkcode.co.za",
-    "password": "12345",
-    "role": "student"
   }
 ]

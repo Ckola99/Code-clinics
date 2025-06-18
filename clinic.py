@@ -1,6 +1,86 @@
 import sys
 import time
 from login import *
+from slot_management import *
+
+def initialize_data_files():
+    """Ensure all required data files exist with proper structure"""
+    if not os.path.exists("users.json"):
+        with open("users.json", "w") as f:
+            json.dump([], f)
+
+    if not os.path.exists("session.json"):
+        with open("session.json", "w") as f:
+            json.dump({}, f)
+
+    if not os.path.exists("data/slots.json"):
+        with open("data/slots.json", "w") as f:
+            json.dump([], f)
+
+# Update the show_role_menu function to include command processing
+def process_command(role, command_parts, session):
+    try:
+        if role == "student":
+            if command_parts[0] == "book" and "--slot-id" in command_parts:
+                slot_id_index = command_parts.index("--slot-id") + 1
+                slot_id = command_parts[slot_id_index]
+                result = book_slot(slot_id, session["email"])
+                print(result)
+            elif command_parts[0] == "view" and "--free" in command_parts:
+                slots = view_slots("free")
+                display_slots(slots, "Available Slots")
+            elif command_parts[0] == "view" and "--mine" in command_parts:
+                slots = view_slots("mine", session["email"])
+                display_slots(slots, "Your Bookings")
+            elif command_parts[0] == "cancel" and "--slot-id" in command_parts:
+                slot_id_index = command_parts.index("--slot-id") + 1
+                slot_id = command_parts[slot_id_index]
+                result = cancel_slot(slot_id, session["email"])
+                print(result)
+            elif command_parts[0] == "logout":
+                return False
+            else:
+                print("❌ Invalid command")
+
+        elif role == "volunteer":
+            if command_parts[0] == "volunteer" and "--slot-id" in command_parts:
+                # This would need to be changed to create_slot with proper datetime
+                print("Please use: volunteer --datetime 'YYYY-MM-DDTHH:MM:SS'")
+            elif command_parts[0] == "view" and "--all" in command_parts:
+                slots = view_slots("all")
+                display_slots(slots, "All Slots")
+            elif command_parts[0] == "view" and "--mine" in command_parts:
+                slots = view_slots("mine", session["email"])
+                display_slots(slots, "Your Slots")
+            elif command_parts[0] == "cancel" and "--slot-id" in command_parts:
+                slot_id_index = command_parts.index("--slot-id") + 1
+                slot_id = command_parts[slot_id_index]
+                result = cancel_slot(slot_id, session["email"])
+                print(result)
+            elif command_parts[0] == "logout":
+                return False
+            else:
+                print("❌ Invalid command")
+        return True
+    except IndexError:
+        print("❌ Invalid command format")
+        return True
+
+def display_slots(slots, title):
+    print(f"\n📅 {title}")
+    if not slots:
+        print("No slots found")
+        return
+
+    for slot in slots:
+        status = "🟢 FREE" if slot["status"] == "available" else "🔴 BOOKED"
+        booked_by = f"by {slot['booked_by']}" if slot["booked_by"] else ""
+        print(f"""
+ID: {slot['id']}
+⏰ Time: {slot['start']} to {slot['end']}
+🧑‍🏫 Volunteer: {slot['volunteer']}
+{status} {booked_by}
+------------------------------------""")
 
 def guide_user():
     print("""
@@ -44,17 +124,27 @@ def show_role_menu(role):
         print("❌ Unknown role.")
 
 def main():
+
+    initialize_data_files()
+
     if '--exit' in sys.argv:
         print("👋 Exiting. Goodbye!")
         sys.exit()
 
-    if '--login' in sys.argv and '--password' in sys.argv:
-        try:
-            email_index = sys.argv.index('--login') + 1
-            pwd_index = sys.argv.index('--password') + 1
-            email = sys.argv[email_index]
-            password = sys.argv[pwd_index]
+    # Improved argument parsing
+    try:
+        args = sys.argv[1:]
+        email = None
+        password = None
 
+        # Parsing the arguments more robustly
+        for i, arg in enumerate(args):
+            if arg == '--login' and i+1 < len(args):
+                email = args[i+1]
+            elif arg == '--password' and i+1 < len(args):
+                password = args[i+1]
+
+        if email is not None and password is not None:
             users = load_users()
             existing_user = next((u for u in users if u["email"] == email), None)
 
@@ -65,19 +155,48 @@ def main():
                     print("❌ Invalid role. Exiting.")
                     return
                 new_user = {"email": email, "password": password, "role": role}
-                save_users(new_user)
+                users.append(new_user)
+                save_users(users)
                 save_session(new_user)
                 print(f"✅ Account created and logged in as {role}.")
                 show_role_menu(role)
+
+                session = load_session()
+
+                while True:
+                    command = input("\nEnter command: ").strip()
+                    if not command:
+                        continue
+                    if command.lower() == "logout":
+                        print("👋 Logging out...")
+                        break
+                    command_parts = command.split()
+                    if not process_command(session["role"], command_parts, session):
+                        break
             else:
                 login_msg = login_user(email, password)
                 print(login_msg)
                 if "successful" in login_msg:
                     session = load_session()
                     show_role_menu(session["role"])
-        except (IndexError, ValueError):
-            print("❌ Please provide both --login and --password arguments properly.")
-    else:
+
+                    while True:
+                        command = input("\nEnter command: ").strip()
+                        if not command:
+                            continue
+
+                        if command.lower() == "logout":
+                            print("👋 Logging out...")
+                            break
+
+                        command_parts = command.split()
+                        if not process_command(session["role"], command_parts, session):
+                            break
+        else:
+            print("❌ Please provide both --login and --password with values")
+            guide_user()
+    except Exception as e:
+        print(f"❌ An error occurred: {str(e)}")
         guide_user()
 
 if __name__ == "__main__":
