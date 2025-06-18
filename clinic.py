@@ -132,6 +132,8 @@ def show_role_menu(role):
 🔹 view --free [--source local|google]     View available slots
 🔹 view --mine [--source local]            View your bookings
 🔹 view --all [--source local]             View all slots
+🔁 sync --pull                Backup Google Calendar slots → local file
+🔁 sync --push                Upload local slots → Google Calendar
 🔹 cancel --slot-id <id>     Cancel your booking
 🔹 logout                    Log out
 """)
@@ -141,6 +143,8 @@ def show_role_menu(role):
 🔹 view --free [--source local|google]     View available slots
 🔹 view --mine [--source local]            View your bookings
 🔹 view --all [--source local]             View all slots
+🔁 sync --pull                Backup Google Calendar slots → local file
+🔁 sync --push                Upload local slots → Google Calendar
 🔹 cancel --slot-id <id>     Cancel your volunteer slot
 🔹 logout                    Log out
 """)

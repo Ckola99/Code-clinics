@@ -3,6 +3,22 @@ import os
 from datetime import datetime, timedelta
 from calendar_sync import *
 
+def merge_slots(local_slots, remote_slots):
+    """Merge local and Google Calendar slots intelligently."""
+    merged = {slot["id"]: slot for slot in local_slots}
+
+    for event in remote_slots:
+        slot_id = event['id']
+        if slot_id not in merged:
+            merged[slot_id] = {
+                "id": slot_id,
+                "volunteer": event['description'].split("Volunteer: ")[-1].split("\n")[0],
+                "start": event['start']['dateTime'],
+                "end": event['end']['dateTime'],
+                "booked_by": "Student: " in event['description'] and event['description'].split("Student: ")[-1] or None,
+                "status": "booked" if "Student: " in event['description'] else "available"
+            }
+    return list(merged.values())
 
 def fetch_all_slots_from_calendar():
     service = get_calendar_service()
@@ -122,6 +138,14 @@ def book_slot(slot_id, student_email):
         slot["status"] = "booked"
         save_slots(slots)
         return "✅ Slot booked successfully"
+    except:
+        # Offline mode fallback
+        print("📴 Offline mode: saving booking locally")
+        slot["booked_by"] = student_email
+        slot["status"] = "booked"
+        slot["sync_pending"] = True
+        save_slots(slots)
+        return "📦 Booking saved locally. Will sync when online."
     except Exception as e:
         return f"❌ Error booking slot: {str(e)}"
 
@@ -203,3 +227,31 @@ def sync_slots(direction):
         sync_push_to_google()
     else:
         print("❌ Unknown sync direction. Use 'pull' or 'push'.")
+
+
+def sync_offline_bookings():
+    slots = load_slots()
+    service = get_calendar_service()
+    synced = []
+
+    for slot in slots:
+        if slot.get("sync_pending"):
+            try:
+                event = service.events().get(calendarId='primary', eventId=slot["id"]).execute()
+                if event['description'].find("Student: ") != -1:
+                    print(f"❌ Cannot sync slot {slot['id']}: Already booked.")
+                    send_email(slot["booked_by"], "Booking Failed", f"Slot {slot['start']} was already taken.")
+                    slot["booked_by"] = None
+                    slot["status"] = "available"
+                else:
+                    event['summary'] = f'Code Clinic Session (Booked by {slot["booked_by"]})'
+                    event['description'] += f'\nStudent: {slot["booked_by"]}'
+                    service.events().update(calendarId='primary', eventId=slot["id"], body=event).execute()
+                    send_email(slot["booked_by"], "Booking Confirmed", f"Your slot at {slot['start']} is confirmed.")
+                slot.pop("sync_pending", None)
+                synced.append(slot)
+            except Exception as e:
+                print(f"❌ Sync failed for {slot['id']}: {str(e)}")
+
+    save_slots(slots)
+    return f"🔄 Synced {len(synced)} bookings"
