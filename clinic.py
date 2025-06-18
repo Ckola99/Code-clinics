@@ -32,6 +32,9 @@ def process_command(role, command_parts, session):
             elif command_parts[0] == "view" and "--mine" in command_parts:
                 slots = view_slots("mine", session["email"])
                 display_slots(slots, "Your Bookings")
+            elif command_parts[0] == "view" and "--all" in command_parts:
+                slots = view_slots("all", source="google")
+                display_slots(slots, "All Slots (Google Calendar)")
             elif command_parts[0] == "cancel" and "--slot-id" in command_parts:
                 slot_id_index = command_parts.index("--slot-id") + 1
                 slot_id = command_parts[slot_id_index]
@@ -109,6 +112,7 @@ def show_role_menu(role):
 🔹 book --slot-id <id>       Book a Code Clinic slot
 🔹 view --free               View available slots
 🔹 view --mine               View your bookings
+🔹 view --all                View all bookings
 🔹 cancel --slot-id <id>     Cancel your booking
 🔹 logout                    Log out
 """)

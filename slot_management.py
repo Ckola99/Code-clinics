@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timedelta
 from calendar_sync import get_calendar_service
 
+
 def fetch_all_slots_from_calendar():
     service = get_calendar_service()
     events_result = service.events().list(
@@ -169,9 +170,12 @@ def cancel_slot(slot_id, user_email):
     except Exception as e:
         return f"❌ Error canceling slot: {str(e)}"
 
-def view_slots(filter_type, user_email=None):
-    """View slots based on filter"""
-    slots = load_slots()
+def view_slots(filter_type, user_email=None, source='local'):
+    """View slots based on filter and data source"""
+    if source == 'google':
+        slots = fetch_all_slots_from_calendar()
+    else:
+        slots = load_slots()
 
     if filter_type == "free":
         return [s for s in slots if s["status"] == "available"]
