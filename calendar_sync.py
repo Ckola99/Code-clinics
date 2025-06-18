@@ -3,6 +3,7 @@ from googleapiclient.discovery import build
 from google.auth.transport.requests import Request
 import os.path
 import pickle
+from datetime import datetime, timezone
 
 # Define the scope: full access to your calendar
 SCOPES = ['https://www.googleapis.com/auth/calendar']
@@ -72,6 +73,39 @@ def delete_calendar_event(service, event_id):
         calendarId='primary',
         eventId=event_id
     ).execute()
+
+
+def fetch_open_google_slots():
+    """Fetches 'Code Clinic Session' events that are available (i.e. not booked)"""
+    service = get_calendar_service()
+    now = datetime.utcnow().isoformat() + 'Z'
+
+    events_result = service.events().list(
+        calendarId='primary',
+        timeMin=now,
+        maxResults=50,
+        singleEvents=True,
+        orderBy='startTime',
+        q='Code Clinic Session'  # Search only these events
+    ).execute()
+
+    events = events_result.get('items', [])
+    available_slots = []
+
+    for event in events:
+        if 'Booked by' in event.get('summary', ''):
+            continue  # Skip booked events
+
+        available_slots.append({
+            "id": event['id'],
+            "start": event['start'].get('dateTime', event['start'].get('date')),
+            "end": event['end'].get('dateTime', event['end'].get('date')),
+            "volunteer": event.get('description', 'Unknown').replace("Volunteer: ", ""),
+            "booked_by": None,
+            "status": "available"
+        })
+
+    return available_slots
 
 if __name__ == '__main__':
     list_upcoming_events()

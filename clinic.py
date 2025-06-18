@@ -49,12 +49,24 @@ def process_command(role, command_parts, session):
             if command_parts[0] == "volunteer" and "--slot-id" in command_parts:
                 # This would need to be changed to create_slot with proper datetime
                 print("Please use: volunteer --datetime 'YYYY-MM-DDTHH:MM:SS'")
-            elif command_parts[0] == "view" and "--all" in command_parts:
-                slots = view_slots("all")
-                display_slots(slots, "All Slots")
-            elif command_parts[0] == "view" and "--mine" in command_parts:
-                slots = view_slots("mine", session["email"])
-                display_slots(slots, "Your Slots")
+            elif command_parts[0] == "view":
+                source = "local"
+                if "--source" in command_parts:
+                    src_index = command_parts.index("--source") + 1
+                    if src_index < len(command_parts):
+                        source = command_parts[src_index]
+
+                if "--free" in command_parts:
+                    slots = view_slots("free", user_email=session["email"], source=source)
+                    display_slots(slots, f"Available Slots ({source.upper()})")
+
+            elif "--mine" in command_parts:
+                slots = view_slots("mine", session["email"], source=source)
+                display_slots(slots, f"Your Bookings ({source.upper()})")
+
+            elif "--all" in command_parts:
+                slots = view_slots("all", source=source)
+                display_slots(slots, f"All Slots ({source.upper()})")
             elif command_parts[0] == "cancel" and "--slot-id" in command_parts:
                 slot_id_index = command_parts.index("--slot-id") + 1
                 slot_id = command_parts[slot_id_index]

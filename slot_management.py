@@ -1,7 +1,7 @@
 import json
 import os
 from datetime import datetime, timedelta
-from calendar_sync import get_calendar_service
+from calendar_sync import *
 
 
 def fetch_all_slots_from_calendar():
@@ -170,20 +170,28 @@ def cancel_slot(slot_id, user_email):
     except Exception as e:
         return f"❌ Error canceling slot: {str(e)}"
 
-def view_slots(filter_type, user_email=None, source='local'):
-    """View slots based on filter and data source"""
-    if source == 'google':
-        slots = fetch_all_slots_from_calendar()
-    else:
-        slots = load_slots()
+def view_slots(filter_type, user_email=None, source="local"):
+    """View slots from either local or Google source"""
+    try:
+        if source == "google":
+            if filter_type == "free":
+                return fetch_open_google_slots()
+            else:
+                print("🔧 Only 'free' slot viewing is supported from Google Calendar.")
+                return []
+        else:  # Default local
+            slots = load_slots()
 
-    if filter_type == "free":
-        return [s for s in slots if s["status"] == "available"]
-    elif filter_type == "mine":
-        if not user_email:
-            return []
-        return [s for s in slots if s["volunteer"] == user_email or s["booked_by"] == user_email]
-    elif filter_type == "all":
-        return slots
-    else:
+            if filter_type == "free":
+                return [s for s in slots if s["status"] == "available"]
+            elif filter_type == "mine":
+                if not user_email:
+                    return []
+                return [s for s in slots if s["volunteer"] == user_email or s["booked_by"] == user_email]
+            elif filter_type == "all":
+                return slots
+            else:
+                return []
+    except Exception as e:
+        print(f"⚠️ Error fetching slots: {e}")
         return []
