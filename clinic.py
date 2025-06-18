@@ -122,17 +122,18 @@ def show_role_menu(role):
     if role == "student":
         print("""
 🔹 book --slot-id <id>       Book a Code Clinic slot
-🔹 view --free               View available slots
-🔹 view --mine               View your bookings
-🔹 view --all                View all bookings
+🔹 view --free [--source local|google]     View available slots
+🔹 view --mine [--source local]            View your bookings
+🔹 view --all [--source local]             View all slots
 🔹 cancel --slot-id <id>     Cancel your booking
 🔹 logout                    Log out
 """)
     elif role == "volunteer":
         print("""
 🔹 volunteer --slot-id <id>  Sign up to volunteer
-🔹 view --all                View all slots
-🔹 view --mine               View your slots
+🔹 view --free [--source local|google]     View available slots
+🔹 view --mine [--source local]            View your bookings
+🔹 view --all [--source local]             View all slots
 🔹 cancel --slot-id <id>     Cancel your volunteer slot
 🔹 logout                    Log out
 """)
