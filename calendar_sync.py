@@ -4,6 +4,8 @@ from google.auth.transport.requests import Request
 import os.path
 import pickle
 from datetime import datetime, timezone
+import json
+import uuid
 
 # Define the scope: full access to your calendar
 SCOPES = ['https://www.googleapis.com/auth/calendar']
@@ -106,6 +108,53 @@ def fetch_open_google_slots():
         })
 
     return available_slots
+
+def sync_pull_to_local():
+    """Pull open slots from Google Calendar and store them locally"""
+    slots = fetch_open_google_slots()
+    for slot in slots:
+        slot["id"] = str(uuid.uuid4())  # Give unique local ID
+
+    with open("slots.json", "w") as f:
+        json.dump(slots, f, indent=4)
+
+    print(f"✅ Pulled {len(slots)} slots from Google Calendar to local slots.json.")
+
+def sync_push_to_google():
+    """Push local slots to Google Calendar (creates new events)"""
+    with open("slots.json", "r") as f:
+        local_slots = json.load(f)
+
+    service = get_calendar_service()
+    created_count = 0
+
+    for slot in local_slots:
+        if slot.get("status") != "available":
+            continue  # Only push available slots
+
+        # Check if it already exists in calendar by summary/date?
+        # For now, just create a new one
+        event = {
+            "summary": "Code Clinic Session",
+            "description": f"Volunteer: {slot.get('volunteer', 'unknown')}",
+            "start": {
+                "dateTime": slot["start"],
+                "timeZone": "Africa/Johannesburg"
+            },
+            "end": {
+                "dateTime": slot["end"],
+                "timeZone": "Africa/Johannesburg"
+            }
+        }
+
+        try:
+            service.events().insert(calendarId='primary', body=event).execute()
+            created_count += 1
+        except Exception as e:
+            print(f"❌ Failed to push slot: {e}")
+
+    print(f"✅ Pushed {created_count} local slots to Google Calendar.")
+
 
 if __name__ == '__main__':
     list_upcoming_events()

@@ -195,3 +195,11 @@ def view_slots(filter_type, user_email=None, source="local"):
     except Exception as e:
         print(f"⚠️ Error fetching slots: {e}")
         return []
+
+def sync_slots(direction):
+    if direction == "pull":
+        sync_pull_to_local()
+    elif direction == "push":
+        sync_push_to_google()
+    else:
+        print("❌ Unknown sync direction. Use 'pull' or 'push'.")

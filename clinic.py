@@ -72,6 +72,13 @@ def process_command(role, command_parts, session):
                 slot_id = command_parts[slot_id_index]
                 result = cancel_slot(slot_id, session["email"])
                 print(result)
+            elif command_parts[0] == "sync":
+                if "--pull" in command_parts:
+                    sync_slots("pull")
+                elif "--push" in command_parts:
+                    sync_slots("push")
+                else:
+                    print("❌ Use: sync --pull or sync --push")
             elif command_parts[0] == "logout":
                 return False
             else:
