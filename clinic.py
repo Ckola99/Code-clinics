@@ -21,6 +21,12 @@ def initialize_data_files():
 def process_command(role, command_parts, session):
     try:
         if role == "student":
+            source = "local"
+            if "--source" in command_parts:
+                src_index = command_parts.index("--source") + 1
+                if src_index < len(command_parts):
+                    source = command_parts[src_index]
+
             if command_parts[0] == "book" and "--slot-id" in command_parts:
                 slot_id_index = command_parts.index("--slot-id") + 1
                 slot_id = command_parts[slot_id_index]
@@ -149,7 +155,7 @@ def show_role_menu(role):
 """)
     elif role == "volunteer":
         print("""
-🔹 volunteer --slot-id <id>                 Sign up to volunteer
+🔹 volunteer --datetime YYYY-MM-DDTHH:MM:SS                Sign up to volunteer
 🔹 view --free [--source local|google]      View available slots
 🔹 view --mine [--source local]             View your bookings
 🔹 view --all [--source local]              View all slots
