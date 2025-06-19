@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime, timedelta
 from calendar_sync import *
+from email_utils import *
 
 def merge_slots(local_slots, remote_slots):
     """Merge local and Google Calendar slots intelligently."""
@@ -138,16 +139,19 @@ def book_slot(slot_id, student_email):
         slot["status"] = "booked"
         save_slots(slots)
         return "✅ Slot booked successfully"
-    except:
-        # Offline mode fallback
-        print("📴 Offline mode: saving booking locally")
-        slot["booked_by"] = student_email
-        slot["status"] = "booked"
-        slot["sync_pending"] = True
-        save_slots(slots)
-        return "📦 Booking saved locally. Will sync when online."
+
     except Exception as e:
-        return f"❌ Error booking slot: {str(e)}"
+        if "offline" in str(e).lower() or isinstance(e, (ConnectionError, TimeoutError)):
+            # Offline mode fallback
+            print("📴 Offline mode: saving booking locally")
+            slot["booked_by"] = student_email
+            slot["status"] = "booked"
+            slot["sync_pending"] = True
+            save_slots(slots)
+            return "📦 Booking saved locally. Will sync when online."
+        else:
+            # Other errors
+            return f"❌ Error booking slot: {str(e)}"
 
 def cancel_slot(slot_id, user_email):
     """Cancel a slot (either by volunteer or student)"""

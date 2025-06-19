@@ -47,8 +47,23 @@ def process_command(role, command_parts, session):
 
         elif role == "volunteer":
             if command_parts[0] == "volunteer" and "--slot-id" in command_parts:
+                slots = load_slots()
                 # This would need to be changed to create_slot with proper datetime
-                print("Please use: volunteer --datetime 'YYYY-MM-DDTHH:MM:SS'")
+                # try:
+                #     slot = create_slot(session['email'], )
+                dateString = command_parts[2].split('-')
+                dateString[2].split('T')
+                time = dateString[2].split('T')
+
+
+                try:
+                    slot = create_slot(session['email'], time[1])
+                    slots.append(slot)
+                    print(f'my slots {slots}')
+                except:
+                    print(slots)
+                    print("Please use: volunteer --datetime 'YYYY-MM-DDTHH:MM:SS'")
+
             elif command_parts[0] == "view":
                 source = "local"
                 if "--source" in command_parts:
@@ -128,25 +143,25 @@ def show_role_menu(role):
     print(f"\n📋 Logged in as: {role.upper()}")
     if role == "student":
         print("""
-🔹 book --slot-id <id>       Book a Code Clinic slot
-🔹 view --free [--source local|google]     View available slots
-🔹 view --mine [--source local]            View your bookings
-🔹 view --all [--source local]             View all slots
-🔁 sync --pull                Backup Google Calendar slots → local file
-🔁 sync --push                Upload local slots → Google Calendar
-🔹 cancel --slot-id <id>     Cancel your booking
-🔹 logout                    Log out
+🔹 book --slot-id <id>                      Book a Code Clinic slot
+🔹 view --free [--source local|google]      View available slots
+🔹 view --mine [--source local]             View your bookings
+🔹 view --all [--source local]              View all slots
+🔁 sync --pull                              Backup Google Calendar slots → local file
+🔁 sync --push                              Upload local slots → Google Calendar
+🔹 cancel --slot-id <id>                    Cancel your booking
+🔹 logout                                   Log out
 """)
     elif role == "volunteer":
         print("""
-🔹 volunteer --slot-id <id>  Sign up to volunteer
-🔹 view --free [--source local|google]     View available slots
-🔹 view --mine [--source local]            View your bookings
-🔹 view --all [--source local]             View all slots
-🔁 sync --pull                Backup Google Calendar slots → local file
-🔁 sync --push                Upload local slots → Google Calendar
-🔹 cancel --slot-id <id>     Cancel your volunteer slot
-🔹 logout                    Log out
+🔹 volunteer --slot-id <id>                 Sign up to volunteer
+🔹 view --free [--source local|google]      View available slots
+🔹 view --mine [--source local]             View your bookings
+🔹 view --all [--source local]              View all slots
+🔁 sync --pull                              Backup Google Calendar slots → local file
+🔁 sync --push                              Upload local slots → Google Calendar
+🔹 cancel --slot-id <id>                    Cancel your volunteer slot
+🔹 logout                                   Log out
 """)
     else:
         print("❌ Unknown role.")
