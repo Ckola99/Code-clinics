@@ -1,1 +1,10 @@
-[]
+[
+    {
+        "id": "78be4b2f-143f-4fd4-9b45-ba0afbfc9569",
+        "start": "2025-06-20T12:00:00+02:00",
+        "end": "2025-06-20T13:00:00+02:00",
+        "volunteer": "christopherkola99@gmail.com",
+        "booked_by": null,
+        "status": "available"
+    }
+]

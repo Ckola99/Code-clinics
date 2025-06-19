@@ -115,14 +115,14 @@ def sync_pull_to_local():
     for slot in slots:
         slot["id"] = str(uuid.uuid4())  # Give unique local ID
 
-    with open("slots.json", "w") as f:
+    with open("data/slots.json", "w") as f:
         json.dump(slots, f, indent=4)
 
     print(f"✅ Pulled {len(slots)} slots from Google Calendar to local slots.json.")
 
 def sync_push_to_google():
     """Push local slots to Google Calendar (creates new events)"""
-    with open("slots.json", "r") as f:
+    with open("data/slots.json", "r") as f:
         local_slots = json.load(f)
 
     service = get_calendar_service()
