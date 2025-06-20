@@ -1,50 +1,18 @@
 [
-    {
-        "id": "bb8169a7-fa4b-4812-82f3-0e1d2ddead27",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    },
-    {
-        "id": "3bb93fbe-f5fd-4347-b189-017180007cf8",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    },
-    {
-        "id": "9dfc9133-1f27-4a98-ace7-11d6a40e882e",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    },
-    {
-        "id": "48d93c80-163b-43db-910a-25dfdab6161f",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    },
-    {
-        "id": "4d116c76-9b41-4cb4-b1f9-403d338a98a9",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    },
-    {
-        "id": "41b315d4-c185-4ebb-a137-be9f28c26d77",
-        "start": "2025-06-20T12:00:00+02:00",
-        "end": "2025-06-20T13:00:00+02:00",
-        "volunteer": "christopherkola99@gmail.com",
-        "booked_by": null,
-        "status": "available"
-    }
+  {
+    "id": "3a2e118f-bcd3-4be5-a2b4-f80ac21d2a04",
+    "start": "2025-07-03T12:00:00+02:00",
+    "end": "2025-07-03T13:00:00+02:00",
+    "volunteer": "tumiegh@weyhinkcode.co.za",
+    "booked_by": null,
+    "status": "available"
+  },
+  {
+    "id": "9rid9tc68qlctgkjek4mt53fpc",
+    "volunteer": "christopherkola99@gmail.com",
+    "start": "2025-07-03T12:00:00",
+    "end": "2025-07-03T13:00:00",
+    "booked_by": null,
+    "status": "available"
+  }
 ]

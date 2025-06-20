@@ -44,7 +44,7 @@ def list_upcoming_events():
 
     print('Getting the upcoming 10 events...')
     events_result = service.events().list(
-        calendarId='primary', maxResults=10, singleEvents=True,
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com', maxResults=10, singleEvents=True,
         orderBy='startTime').execute()
     events = events_result.get('items', [])
 
@@ -57,14 +57,14 @@ def list_upcoming_events():
 def create_calendar_event(service, event_details):
     """Create a new calendar event"""
     return service.events().insert(
-        calendarId='primary',
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
         body=event_details
     ).execute()
 
 def update_calendar_event(service, event_id, updated_details):
     """Update an existing calendar event"""
     return service.events().update(
-        calendarId='primary',
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
         eventId=event_id,
         body=updated_details
     ).execute()
@@ -72,7 +72,7 @@ def update_calendar_event(service, event_id, updated_details):
 def delete_calendar_event(service, event_id):
     """Delete a calendar event"""
     return service.events().delete(
-        calendarId='primary',
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
         eventId=event_id
     ).execute()
 
@@ -83,7 +83,7 @@ def fetch_open_google_slots():
     now = datetime.utcnow().isoformat() + 'Z'
 
     events_result = service.events().list(
-        calendarId='primary',
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
         timeMin=now,
         maxResults=50,
         singleEvents=True,
@@ -148,7 +148,7 @@ def sync_push_to_google():
         }
 
         try:
-            service.events().insert(calendarId='primary', body=event).execute()
+            service.events().insert(calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com', body=event).execute()
             created_count += 1
         except Exception as e:
             print(f"❌ Failed to push slot: {e}")

@@ -24,7 +24,7 @@ def merge_slots(local_slots, remote_slots):
 def fetch_all_slots_from_calendar():
     service = get_calendar_service()
     events_result = service.events().list(
-        calendarId='primary',
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
         maxResults=50,
         singleEvents=True,
         orderBy='startTime',
@@ -86,7 +86,7 @@ def create_slot(volunteer_email, start_time, duration=60):
 
     try:
         created_event = service.events().insert(
-            calendarId='primary',
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
             body=event
         ).execute()
 
@@ -121,7 +121,7 @@ def book_slot(slot_id, student_email):
     try:
         # Update calendar event
         event = service.events().get(
-            calendarId='primary',
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
             eventId=slot_id
         ).execute()
 
@@ -129,7 +129,7 @@ def book_slot(slot_id, student_email):
         event['description'] = f'Volunteer: {slot["volunteer"]}\nStudent: {student_email}'
 
         service.events().update(
-            calendarId='primary',
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
             eventId=slot_id,
             body=event
         ).execute()
@@ -169,7 +169,7 @@ def cancel_slot(slot_id, user_email):
         if slot["volunteer"] == user_email:
             # Volunteer canceling - delete completely
             service.events().delete(
-                calendarId='primary',
+                calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id
             ).execute()
             slots = [s for s in slots if s["id"] != slot_id]
@@ -178,7 +178,7 @@ def cancel_slot(slot_id, user_email):
         else:
             # Student canceling - make available again
             event = service.events().get(
-                calendarId='primary',
+                calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id
             ).execute()
 
@@ -186,7 +186,7 @@ def cancel_slot(slot_id, user_email):
             event['description'] = f'Volunteer: {slot["volunteer"]}'
 
             service.events().update(
-                calendarId='primary',
+                calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id,
                 body=event
             ).execute()
@@ -241,7 +241,7 @@ def sync_offline_bookings():
     for slot in slots:
         if slot.get("sync_pending"):
             try:
-                event = service.events().get(calendarId='primary', eventId=slot["id"]).execute()
+                event = service.events().get(calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com', eventId=slot["id"]).execute()
                 if event['description'].find("Student: ") != -1:
                     print(f"❌ Cannot sync slot {slot['id']}: Already booked.")
                     send_email(slot["booked_by"], "Booking Failed", f"Slot {slot['start']} was already taken.")
@@ -250,7 +250,7 @@ def sync_offline_bookings():
                 else:
                     event['summary'] = f'Code Clinic Session (Booked by {slot["booked_by"]})'
                     event['description'] += f'\nStudent: {slot["booked_by"]}'
-                    service.events().update(calendarId='primary', eventId=slot["id"], body=event).execute()
+                    service.events().update(calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com', eventId=slot["id"], body=event).execute()
                     send_email(slot["booked_by"], "Booking Confirmed", f"Your slot at {slot['start']} is confirmed.")
                 slot.pop("sync_pending", None)
                 synced.append(slot)
