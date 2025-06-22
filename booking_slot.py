@@ -66,3 +66,4 @@ def book_slot(slot_id, student_email):
         else:
             # Other errors
             return f"❌ Error booking slot: {str(e)}"
+
