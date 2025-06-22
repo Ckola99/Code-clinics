@@ -271,8 +271,8 @@ def sync_offline_bookings():
 def sync_pull_to_local():
     """Pull open slots from Google Calendar and store them locally"""
     slots = fetch_all_slots_from_calendar()
-    for slot in slots:
-        slot["id"] = str(uuid.uuid4())  # Give unique local ID
+    # for slot in slots:
+    #     slot["id"] = str(uuid.uuid4())  # Give unique local ID
 
     with open("data/slots.json", "w") as f:
         json.dump(slots, f, indent=4)
