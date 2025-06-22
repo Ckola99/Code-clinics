@@ -67,8 +67,8 @@ def process_command(role, command_parts, session):
                     datetime_str = command_parts[dt_index]
                     result = create_slot(session["email"], datetime_str)
                     print(result)
-                except:
-                    print("❌ Failed to create slot:", str(e))
+                except Exception as e:
+                    print(f"❌ Failed to create slot: {str(e)}")
                     print("Please use: volunteer --datetime 'YYYY-MM-DDTHH:MM:SS' eg: 2025-06-05T12:00:00")
 
             elif command_parts[0] == "view":

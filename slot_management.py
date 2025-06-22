@@ -69,51 +69,194 @@ def save_slots(slots):
     with open(SLOTS_FILE, "w") as f:
         json.dump(slots, f, indent=2)
 
+PERSONAL_EVENTS_FILE = "data/personal_events.json"
 
-def cancel_slot(slot_id, user_email):
-    """Cancel a slot (either by volunteer or student)"""
+def load_personal_events():
+    if not os.path.exists(PERSONAL_EVENTS_FILE):
+        return []
+    with open(PERSONAL_EVENTS_FILE, "r") as f:
+        return json.load(f)
+
+def save_all_personal_events(events):
+    """Overwrite the file with the given list of personal events."""
+    with open(PERSONAL_EVENTS_FILE, "w") as f:
+        json.dump(events, f, indent=2)
+
+def save_personal_event(event):
+    """Append a new personal event to the list."""
+    events = load_personal_events()
+    events.append(event)
+    save_all_personal_events(events)
+
+def remove_personal_event(email, slot_start, event_type):
+    """Remove an event by email, start time, and type. Also remove from Google Calendar if ID saved."""
+    events = load_personal_events()
+    service = get_calendar_service()
+    updated_events = []
+
+    for e in events:
+        if e.get("email") == email and e.get("start") == slot_start and e.get("type") == event_type:
+            # Try to delete from Google Calendar
+            try:
+                if e.get("google_event_id"):
+                    service.events().delete(calendarId="primary", eventId=e["google_event_id"]).execute()
+                    print(f"🗑️ Deleted personal Google event: {e['google_event_id']}")
+            except Exception as ex:
+                print(f"⚠️ Could not delete personal event from Google Calendar: {ex}")
+        else:
+            updated_events.append(e)
+
+    save_all_personal_events(updated_events)
+
+def create_slot(volunteer_email, start_time, duration=60):
+    """Create a new volunteer slot and sync with Google Calendar"""
     slots = load_slots()
     service = get_calendar_service()
 
+    # Convert to datetime objects
+    start = datetime.fromisoformat(start_time)
+    end = start + timedelta(minutes=duration)
+
+    # Create calendar event
+    event = {
+        'summary': 'Code Clinic Session',
+        'description': f'Volunteer: {volunteer_email}',
+        'start': {'dateTime': start.isoformat(), 'timeZone': 'Africa/Johannesburg'},
+        'end': {'dateTime': end.isoformat(), 'timeZone': 'Africa/Johannesburg'},
+    }
+
+    # Also add to volunteer’s personal calendar
+    personal_event = {
+        'summary': 'Code Clinic Session (You are hosting)',
+        'description': f'Volunteer: {volunteer_email}',
+        'start': {
+            'dateTime': start.isoformat(),
+            'timeZone': 'Africa/Johannesburg',
+        },
+        'end': {
+            'dateTime': end.isoformat(),
+            'timeZone': 'Africa/Johannesburg',
+        }
+    }
+    try:
+        service.events().insert(calendarId='primary', body=personal_event).execute()
+        print("📅 Slot added to your personal calendar.")
+    except Exception as e:
+        print(f"⚠️ Could not add to personal calendar: {e}")
+
+    try:
+        created_event = service.events().insert(
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
+            body=event
+        ).execute()
+
+        # Add to local slots database
+        new_slot = {
+            "id": created_event['id'],
+            "volunteer": volunteer_email,
+            "start": start_time,
+            "end": end.isoformat(),
+            "booked_by": None,
+            "status": "available"
+        }
+
+        slots.append(new_slot)
+        save_slots(slots)
+        return f"✅ Slot created successfully (ID: {created_event['id']})"
+    except Exception as e:
+        return f"❌ Error creating slot: {str(e)}"
+
+def book_slot(slot_id, student_email):
+    slots = load_slots()
+    service = get_calendar_service()
     slot = next((s for s in slots if s["id"] == slot_id), None)
+
     if not slot:
         return "❌ Slot not found"
+    if slot["booked_by"]:
+        return "❌ Slot already booked"
 
+    personal_event = {
+        'summary': 'Code Clinic Session (You booked)',
+        'description': f'Mentor: {slot["volunteer"]}\nBooked by: {student_email}',
+        'start': {'dateTime': slot["start"], 'timeZone': 'Africa/Johannesburg'},
+        'end': {'dateTime': slot["end"], 'timeZone': 'Africa/Johannesburg'}
+    }
+
+    try:
+        personal_created = service.events().insert(calendarId="primary", body=personal_event).execute()
+        save_personal_event({
+            "email": student_email,
+            "type": "booked",
+            "start": slot["start"],
+            "end": slot["end"],
+            "google_event_id": personal_created["id"]
+        })
+        print("📅 Added booking to personal calendar.")
+    except Exception as e:
+        print(f"⚠️ Personal calendar add failed: {e}")
+
+    try:
+        event = service.events().get(
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
+            eventId=slot_id
+        ).execute()
+        event["summary"] = f'Code Clinic Session (Booked by {student_email})'
+        event["description"] = f'Volunteer: {slot["volunteer"]}\nStudent: {student_email}'
+        service.events().update(
+            calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
+            eventId=slot_id,
+            body=event
+        ).execute()
+
+        slot["booked_by"] = student_email
+        slot["status"] = "booked"
+        save_slots(slots)
+        return "✅ Slot booked"
+    except Exception as e:
+        return f"❌ Booking error: {e}"
+
+def cancel_slot(slot_id, user_email):
+    slots = load_slots()
+    service = get_calendar_service()
+    slot = next((s for s in slots if s["id"] == slot_id), None)
+
+    if not slot:
+        return "❌ Slot not found"
     if slot["volunteer"] != user_email and slot["booked_by"] != user_email:
-        return "❌ You don't have permission to cancel this slot"
+        return "❌ No permission to cancel this slot"
 
     try:
         if slot["volunteer"] == user_email:
-            # Volunteer canceling - delete completely
             service.events().delete(
                 calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id
             ).execute()
+            remove_personal_event(user_email, slot["start"], "hosted")
             slots = [s for s in slots if s["id"] != slot_id]
             save_slots(slots)
-            return "✅ Slot canceled and removed"
+            return "✅ Slot deleted"
+
         else:
-            # Student canceling - make available again
             event = service.events().get(
                 calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id
             ).execute()
-
-            event['summary'] = 'Code Clinic Session'
-            event['description'] = f'Volunteer: {slot["volunteer"]}'
-
+            event["summary"] = "Code Clinic Session"
+            event["description"] = f'Volunteer: {slot["volunteer"]}'
             service.events().update(
                 calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',
                 eventId=slot_id,
                 body=event
             ).execute()
-
+            remove_personal_event(user_email, slot["start"], "booked")
             slot["booked_by"] = None
             slot["status"] = "available"
             save_slots(slots)
             return "✅ Booking canceled"
     except Exception as e:
-        return f"❌ Error canceling slot: {str(e)}"
+        return f"❌ Cancel error: {e}"
+
 
 def view_slots(filter_type, user_email=None, source="local"):
     """View slots from either local or Google source"""
