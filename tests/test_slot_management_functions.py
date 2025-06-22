@@ -8,10 +8,13 @@ from slot_management import (
     load_slots,
     save_slots,
     sync_slots,
-    view_slots
+    view_slots,
+    cancel_slot
 )
 
+
 class TestCommonFunctions(unittest.TestCase):
+    # Existing Tests
     def test_merge_slots(self):
         local_slots = [
             {"id": "1", "volunteer": "local_volunteer", "start": "start1", "end": "end1", "booked_by": None, "status": "available"}
@@ -141,19 +144,62 @@ class TestCommonFunctions(unittest.TestCase):
         mock_get_service.return_value = mock_service
 
         mock_service.events().get().execute.side_effect = [
-            {"description": "Volunteer: someone\nStudent: someone_else"},  # already booked
-            {"description": "Volunteer: someone", "summary": "Code Clinic Session"}  # available
+            {"description": "Volunteer: someone\nStudent: someone_else"},
+            {"description": "Volunteer: someone", "summary": "Code Clinic Session"}
         ]
         mock_service.events().update().execute.return_value = True
 
         result = sync_offline_bookings()
-
         self.assertEqual(mock_email.call_count, 2)
         mock_email.assert_any_call("student1@example.com", "Booking Failed", unittest.mock.ANY)
         mock_email.assert_any_call("student2@example.com", "Booking Confirmed", unittest.mock.ANY)
         mock_save.assert_called_once()
         self.assertEqual(result, "🔄 Synced 2 bookings")
 
+    # New: cancel_slot tests
+    @patch("slot_management.get_calendar_service")
+    @patch("slot_management.save_slots")
+    @patch("slot_management.load_slots")
+    def test_volunteer_cancels_slot(self, mock_load, mock_save, mock_service):
+        mock_slot = {
+            "id": "abc123",
+            "volunteer": "volunteer@example.com",
+            "booked_by": "student@example.com",
+            "status": "booked"
+        }
+        mock_load.return_value = [mock_slot]
+        mock_service.return_value.events.return_value.delete.return_value.execute.return_value = {}
 
-if __name__ == "__main__":
-    unittest.main()
+        response = cancel_slot("abc123", "volunteer@example.com")
+        self.assertEqual(response, "✅ Slot canceled and removed")
+        mock_service.return_value.events.return_value.delete.assert_called_once()
+        mock_save.assert_called_once()
+
+    @patch("slot_management.get_calendar_service")
+    @patch("slot_management.save_slots")
+    @patch("slot_management.load_slots")
+    def test_student_cancels_slot(self, mock_load, mock_save, mock_service):
+        mock_slot = {
+            "id": "abc123",
+            "volunteer": "volunteer@example.com",
+            "booked_by": "student@example.com",
+            "status": "booked"
+        }
+        mock_load.return_value = [mock_slot]
+        mock_service.return_value.events.return_value.get.return_value.execute.return_value = {
+            "summary": "Code Clinic Session",
+            "description": "Volunteer: volunteer@example.com"
+        }
+        mock_service.return_value.events.return_value.update.return_value.execute.return_value = {}
+
+        response = cancel_slot("abc123", "student@example.com")
+        self.assertEqual(response, "✅ Booking canceled")
+        self.assertIsNone(mock_slot["booked_by"])
+        self.assertEqual(mock_slot["status"], "available")
+        mock_save.assert_called_once()
+
+    @patch("slot_management.load_slots")
+    def test_cancel_slot_not_found(self, mock_load):
+        mock_load.return_value = []
+        response = cancel_slot("not-there", "anyone@example.com")
+        self.assertEqual(response, "❌ Slot not found")
