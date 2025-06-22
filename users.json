@@ -1,0 +1,12 @@
+[
+  {
+    "email": "christopherkola@gmail.com",
+    "password": "jumpman99",
+    "role": "student"
+  },
+  {
+    "email": "christopherkola99@gmail.com",
+    "password": "jumpman99#",
+    "role": "volunteer"
+  }
+]

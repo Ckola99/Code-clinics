@@ -1,0 +1,18 @@
+[
+  {
+    "id": "bm7517ji46vk1drdt9s37l6egc",
+    "volunteer": "gontse@wethinkcode.co.za",
+    "start": "2025-07-06T12:00:00+02:00",
+    "end": "2025-07-06T13:00:00+02:00",
+    "booked_by": "helen@wethinkcode.com",
+    "status": "booked"
+  },
+  {
+    "id": "p13888d39oqlttpln54evmvn9g",
+    "volunteer": "christopherkola99@gmail.com",
+    "start": "2025-07-02T13:00:00",
+    "end": "2025-07-02T14:00:00",
+    "booked_by": null,
+    "status": "available"
+  }
+]
