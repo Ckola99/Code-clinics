@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timedelta
 from calendar_sync import *
 from email_utils import *
+from calendar_sync import *
 
 def merge_slots(local_slots, remote_slots):
     """Merge local and Google Calendar slots intelligently."""
@@ -40,6 +41,7 @@ def fetch_all_slots_from_calendar():
         description = event.get('description', '')
         volunteer = description.split('Volunteer: ')[-1].split('\n')[0].strip() if 'Volunteer:' in description else 'Unknown'
         booked_by = ''
+
         if 'Student:' in description:
             booked_by = description.split('Student: ')[-1].strip()
 
@@ -204,22 +206,27 @@ def view_slots(filter_type, user_email=None, source="local"):
         if source == "google":
             if filter_type == "free":
                 return fetch_open_google_slots()
+            if filter_type == "mine":
+                return fetch_my_google_slots(user_email)
+            if filter_type == "all":
+                return fetch_all_slots_from_calendar()
             else:
                 print("🔧 Only 'free' slot viewing is supported from Google Calendar.")
                 return []
         else:  # Default local
             slots = load_slots()
 
-            if filter_type == "free":
-                return [s for s in slots if s["status"] == "available"]
-            elif filter_type == "mine":
-                if not user_email:
-                    return []
-                return [s for s in slots if s["volunteer"] == user_email or s["booked_by"] == user_email]
-            elif filter_type == "all":
-                return slots
-            else:
+        if filter_type == "free":
+            return [s for s in slots if s["status"] == "available"]
+        elif filter_type == "mine":
+            if not user_email:
                 return []
+            return [s for s in slots if s["volunteer"] == user_email or s["booked_by"] == user_email]
+        elif filter_type == "all":
+            return slots
+        else:
+            return []
+
     except Exception as e:
         print(f"⚠️ Error fetching slots: {e}")
         return []
@@ -259,3 +266,15 @@ def sync_offline_bookings():
 
     save_slots(slots)
     return f"🔄 Synced {len(synced)} bookings"
+
+
+def sync_pull_to_local():
+    """Pull open slots from Google Calendar and store them locally"""
+    slots = fetch_all_slots_from_calendar()
+    for slot in slots:
+        slot["id"] = str(uuid.uuid4())  # Give unique local ID
+
+    with open("data/slots.json", "w") as f:
+        json.dump(slots, f, indent=4)
+
+    print(f"✅ Pulled {len(slots)} slots from Google Calendar to local slots.json.")

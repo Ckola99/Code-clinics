@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import json
 import uuid
 
+
 # Define the scope: full access to your calendar
 SCOPES = ['https://www.googleapis.com/auth/calendar']
 CLIENT_SECRET_FILE = 'secrets/credentials.json'
@@ -109,16 +110,36 @@ def fetch_open_google_slots():
 
     return available_slots
 
-def sync_pull_to_local():
-    """Pull open slots from Google Calendar and store them locally"""
-    slots = fetch_open_google_slots()
-    for slot in slots:
-        slot["id"] = str(uuid.uuid4())  # Give unique local ID
+def fetch_my_google_slots(user_email):
+    service = get_calendar_service()
+    now = datetime.utcnow().isoformat() + 'Z'
 
-    with open("data/slots.json", "w") as f:
-        json.dump(slots, f, indent=4)
+    events_result = service.events().list(
+        calendarId='c_bc982f774c61d08824e6b5a7c0fac39f982c393030bcd0ee4e0af5a878c22ff4@group.calendar.google.com',  # your Code Clinic calendar ID
+        timeMin=now,
+        maxResults=50,
+        singleEvents=True,
+        orderBy='startTime',
+        q='Code Clinic Session'
+    ).execute()
 
-    print(f"✅ Pulled {len(slots)} slots from Google Calendar to local slots.json.")
+    events = events_result.get('items', [])
+    my_slots = []
+
+    for event in events:
+        description = event.get('description', '')
+        if f'Volunteer: {user_email}' in description or f'Student: {user_email}' in description:
+            my_slots.append({
+                "id": event['id'],
+                "start": event['start'].get('dateTime', event['start'].get('date')),
+                "end": event['end'].get('dateTime', event['end'].get('date')),
+                "volunteer": description.split("Volunteer: ")[-1].split('\n')[0] if "Volunteer: " in description else "Unknown",
+                "booked_by": description.split("Student: ")[-1] if "Student: " in description else None,
+                "status": "booked" if "Student: " in description else "available"
+            })
+
+    return my_slots
+
 
 def sync_push_to_google():
     """Push local slots to Google Calendar (creates new events)"""
