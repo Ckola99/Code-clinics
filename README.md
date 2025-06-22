@@ -1,46 +1,148 @@
-# fun-ex-code-clinics
+# Code Clinics Booking System
 
-This is the starter code for the `fun-ex-code-clinics` team project.
+Welcome to the **Code Clinics Booking System**. This is a Python-based command-line application developed at **WeThinkCode\_** to help students book one-on-one code clinic sessions with volunteer mentors. It integrates with Google Calendar for real-time scheduling and includes offline support.
 
-**Note**: Remember to update the `.lms/exercises.toml` file with the student email addresses of all team members, as the LMS will use this to allocate relevant activities to team members.
+---
+
+## Features
+
+* 🔐 **User Authentication**: Login with email and password; auto-registers new users with role selection.
+* 🧑‍🎓🧑‍🏫 **Role-Based Menus**:
+
+  * **Students**: Book, view, and cancel slots.
+  * **Volunteers**: Create, view, and cancel available slots.
+* 📆 **Google Calendar Sync**: Sync bookings and slot availability live with Google Calendar.
+* 💾 **Offline Fallback**: Save bookings locally if offline and sync later.
+* 📧 **Email Notifications**: Confirmation or failure emails sent on booking events.
+* 🧪 **Unit Testing**: Coverage for booking, password updates, slot views, and menus.
+
+---
 
 ## Project Structure
 
-This repository contains the following files already:
+```
+.
+├── clinic.py                # Entry point script with login and redirection
+├── main.py                  # Command dispatcher
+├── menu.py                  # Interactive command menu based on user role
+├── login.py                 # Login logic and session management
+├── update_password.py       # Password update functionality
+├── slot_management.py       # Core logic for managing slots and calendar sync
+├── email_utils.py           # Sends emails with SMTP
+├── data/
+│   └── slots.json           # Local storage of slots
+├── users.json               # User accounts
+├── session.json             # Current session info
+├── requirements.txt         # Python dependencies
+├── tests/                   # Unit test scripts
+│   ├── test_booking_slots.py
+│   ├── test_clinic.py
+│   ├── test_main.py
+│   ├── test_menu.py
+│   ├── test_slot_management_functions.py
+│   └── test_update_password.py
+```
 
-* `tests/` - this directory contains LMS acceptance tests, which will be run against your code when you submit.
-* `secrets/credentials.json` - this file needs to be used with the Google Python module in order to authenticate with the Google API
-* `clinic.py` - empty placeholder python file to get you going with the clinic setup and bookings
-* `calendar-sync.py` - empty placeholder python file to get started with the tool to sync calendars
-* `requirements.txt` - file to use with `PIP` to install Google Python module
+---
 
-### To Test
+## Setup Instructions
 
-* To run all the acceptance tests: `python -m unittest tests/test_main.py`
-* _Note_: at the minimum, these (*unedited*) tests must succeed before you may submit the solution for review.
+### 1. Clone the repo:
 
+```bash
+git clone <repo-url>
+cd code-clinics-booking
+```
 
+### 2. Install dependencies:
 
-# Coding Clinics Booking System 
+```bash
+pip install -r requirements.txt
+```
 
-The Code Clinic Booking System is a simple, command-line-based tool designed to streamline the booking and management of appointments for coding assistance sessions. It is tailored for educational institutions or organizations where volunteers offer scheduled help sessions to students.
+### 3. Google Calendar Integration:
 
-Features
+* Setup your [Google Cloud Project](https://console.cloud.google.com/) and OAuth credentials.
+* Store credentials in `token.json` or appropriate service file.
 
-    Logging in: Logs in a user as either a volunteer or a student
+### 4. Run the app:
 
-    Create Slots: Volunteers can create time slots for upcoming coding assistance sessions.
+```bash
+python3 clinic.py
+```
 
-    Delete Slot: Volunteers can remove slots that are no longer available.
+---
 
-    Book Slot: Students can browse available time slots and book appointments.
+## Running Tests
 
-    Cancel Booking: Students can cancel existing appointments if needed.
+All tests are written using `unittest` and `pytest` style. Run with:
 
-    View Calendar: Users can view a schedule of available sessions.
+```bash
+python3 -m unittest discover -s tests
+```
 
-    View Booking Details: Users can see detailed information about their booked sessions.
+---
 
-    Unit testing: Unit testing for every file in the code clinics 
+## Unit Tests Summary
 
+### ✅ `test_booking_slots.py`
 
+* Tests booking a free slot.
+* Rejects already booked slots.
+* Handles offline fallback.
+
+### ✅ `test_clinic.py`
+
+* Tests role prompt input handling.
+* Tests role menu display.
+
+### ✅ `test_main.py`
+
+* Basic acceptance test of dispatcher integrity.
+
+### ✅ `test_menu.py`
+
+* Tests student and volunteer menu output.
+* Checks behavior for not logged-in session.
+
+### ✅ `test_slot_management_functions.py`
+
+* Covers:
+
+  * `merge_slots`
+  * `fetch_all_slots_from_calendar`
+  * `load_slots`, `save_slots`
+  * `view_slots`
+  * `sync_slots`
+
+### ✅ `test_update_password.py`
+
+* Validates:
+
+  * Password mismatch rejection
+  * Invalid input handling
+  * Successful password update
+
+---
+
+## Authors
+
+* 🔧 Developed by students at **WeThinkCode\_**
+
+---
+
+## License
+
+MIT License — Free to use and modify.
+
+---
+
+## Notes
+
+* This system is built with simplicity and clarity in mind.
+* Ideal for CLI-based environments where calendar API integration is required.
+* Great example of TDD, role-based access control, and offline-first design.
+
+---
+
+*Enjoy coding and mentoring! 💻*

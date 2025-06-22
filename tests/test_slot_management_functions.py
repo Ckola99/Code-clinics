@@ -1,9 +1,8 @@
 import unittest
 from unittest.mock import patch, mock_open, MagicMock
-import json
 import os
-
 from slot_management import (
+    sync_offline_bookings,
     merge_slots,
     fetch_all_slots_from_calendar,
     load_slots,
@@ -13,16 +12,6 @@ from slot_management import (
 )
 
 class TestCommonFunctions(unittest.TestCase):
-    """
-    Unit tests for common functions:
-    - merge_slots: merges local and remote calendar slots without duplicates.
-    - fetch_all_slots_from_calendar: fetches and parses Google Calendar slots.
-    - load_slots: loads slots from a JSON file.
-    - save_slots: saves slots to a JSON file.
-    - sync_slots: triggers sync pull or push.
-    - view_slots: filters and returns slots from local or Google source.
-    """
-
     def test_merge_slots(self):
         local_slots = [
             {"id": "1", "volunteer": "local_volunteer", "start": "start1", "end": "end1", "booked_by": None, "status": "available"}
@@ -45,10 +34,8 @@ class TestCommonFunctions(unittest.TestCase):
 
     @patch('slot_management.get_calendar_service')
     def test_fetch_all_slots_from_calendar(self, mock_get_service):
-        # Mock Google Calendar API response
         mock_service = MagicMock()
         mock_get_service.return_value = mock_service
-        mock_events_list = MagicMock()
         mock_service.events.return_value.list.return_value.execute.return_value = {
             "items": [
                 {
@@ -93,7 +80,7 @@ class TestCommonFunctions(unittest.TestCase):
     def test_save_slots(self, mock_file):
         slots = [{"id": "1"}]
         save_slots(slots)
-        mock_file().write.assert_called()  # Check that write was called
+        mock_file().write.assert_called()
 
     @patch('slot_management.sync_pull_to_local')
     @patch('slot_management.sync_push_to_google')
@@ -129,30 +116,43 @@ class TestCommonFunctions(unittest.TestCase):
         result = view_slots("free", source="google")
         self.assertEqual(result, ["google_slot"])
 
-@patch("slot_management.GoogleCalendar.is_free", return_value=False)
-@patch("slot_management.load_slots")
-def test_view_slots_google_not_free(self, mock_load_slots, mock_is_free):
-    mock_load_slots.return_value = [
-        {
-            'id': 'p13888d39oqlttpln54evmvn9g',
-            'volunteer': 'christopherkola99@gmail.com',
-            'start': '2025-07-02T13:00:00+02:00',
-            'end': '2025-07-02T14:00:00+02:00',
-            'booked_by': None,
-            'status': 'available'
-        },
-        {
-            'id': 'bm7517ji46vk1drdt9s37l6egc',
-            'volunteer': 'gontse@wethinkcode.co.za',
-            'start': '2025-07-06T12:00:00+02:00',
-            'end': '2025-07-06T13:00:00+02:00',
-            'booked_by': 'helen@wethinkcode.com',
-            'status': 'booked'
+    @patch('slot_management.send_email')
+    @patch('slot_management.save_slots')
+    @patch('slot_management.load_slots')
+    @patch('slot_management.get_calendar_service')
+    def test_sync_offline_bookings_successful_and_conflict(self, mock_get_service, mock_load, mock_save, mock_email):
+        mock_slot_conflict = {
+            "id": "slot1",
+            "booked_by": "student1@example.com",
+            "start": "2025-06-23T10:00:00",
+            "status": "booked",
+            "sync_pending": True
         }
-    ]
+        mock_slot_success = {
+            "id": "slot2",
+            "booked_by": "student2@example.com",
+            "start": "2025-06-24T12:00:00",
+            "status": "booked",
+            "sync_pending": True
+        }
 
-    result = view_slots("student@gmail.com")  # or however you call your function
-    self.assertEqual(result, [])
+        mock_load.return_value = [mock_slot_conflict.copy(), mock_slot_success.copy()]
+        mock_service = MagicMock()
+        mock_get_service.return_value = mock_service
+
+        mock_service.events().get().execute.side_effect = [
+            {"description": "Volunteer: someone\nStudent: someone_else"},  # already booked
+            {"description": "Volunteer: someone", "summary": "Code Clinic Session"}  # available
+        ]
+        mock_service.events().update().execute.return_value = True
+
+        result = sync_offline_bookings()
+
+        self.assertEqual(mock_email.call_count, 2)
+        mock_email.assert_any_call("student1@example.com", "Booking Failed", unittest.mock.ANY)
+        mock_email.assert_any_call("student2@example.com", "Booking Confirmed", unittest.mock.ANY)
+        mock_save.assert_called_once()
+        self.assertEqual(result, "🔄 Synced 2 bookings")
 
 
 if __name__ == "__main__":
