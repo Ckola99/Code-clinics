@@ -93,6 +93,7 @@ def process_command(role, command_parts, session):
                     sync_slots("pull")
                     print(session['email'])
                 elif "--push" in command_parts:
+                    
                     sync_slots("push")
                 else:
                     print("❌ Use: sync --pull or sync --push")
